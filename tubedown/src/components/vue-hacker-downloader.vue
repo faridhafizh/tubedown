@@ -68,6 +68,7 @@
     <!-- Help Panel -->
     <div
       class="help-panel"
+      ref="helpPanel"
       v-if="showHelp"
       @click="showHelp = false"
       @keydown.enter.prevent="showHelp = false"
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -93,6 +94,7 @@ const logs = ref([])
 const tasks = ref([])
 const currentInput = ref('')
 const showHelp = ref(false)
+const helpPanel = ref(null)
 const terminalBody = ref(null)
 const inputField = ref(null)
 const currentTime = ref('')
@@ -133,6 +135,18 @@ const helpText = `
 ║  Press ESC or click here to close                             ║
 ╚═══════════════════════════════════════════════════════════════╝
 `
+
+watch(showHelp, (newVal) => {
+  if (newVal) {
+    nextTick(() => {
+      helpPanel.value?.focus()
+    })
+  } else {
+    nextTick(() => {
+      inputField.value?.focus()
+    })
+  }
+})
 
 // ==================== METHODS ====================
 function addLog(message, type = 'normal') {
