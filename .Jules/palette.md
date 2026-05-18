@@ -19,3 +19,7 @@
 ## 2025-02-20 - Contextual terminal input and text selection fix
 **Learning:** Aggressive global click-to-focus listeners designed to keep the user engaged in a primary input field can inadvertently break standard browser functionality like text selection, leading to user frustration. Furthermore, static terminal placeholders and prompts can be confusing when the app context changes to expect specific structured input (e.g., waiting for an option number).
 **Action:** Always check `\!window.getSelection().toString()` before programmatically forcing focus on a click event. For terminal-like interfaces, bind dynamic state variables to update input placeholders, prompts, and `aria-label`s to accurately reflect the current required context or "mode" of the app.
+
+## 2026-05-14 - Explicit Dialog Focus Management
+**Learning:** Adding `role="dialog"` and `tabindex="0"` to a custom modal or help panel is not enough for screen readers. If programmatic focus is not explicitly moved to the dialog when it opens, screen readers might not announce it, and keyboard users remain in the background context. Conversely, failing to restore focus to the primary input when the dialog closes causes a jarring user experience where the user loses their place.
+**Action:** Always explicitly manage focus for custom dialogs using `ref`s. Move focus to the dialog when it opens, and restore focus back to the triggering element or primary input (e.g., the terminal input) when it closes.
