@@ -19,3 +19,7 @@
 ## 2025-02-20 - Contextual terminal input and text selection fix
 **Learning:** Aggressive global click-to-focus listeners designed to keep the user engaged in a primary input field can inadvertently break standard browser functionality like text selection, leading to user frustration. Furthermore, static terminal placeholders and prompts can be confusing when the app context changes to expect specific structured input (e.g., waiting for an option number).
 **Action:** Always check `\!window.getSelection().toString()` before programmatically forcing focus on a click event. For terminal-like interfaces, bind dynamic state variables to update input placeholders, prompts, and `aria-label`s to accurately reflect the current required context or "mode" of the app.
+
+## 2026-05-30 - Context-Aware Terminal Inputs
+**Learning:** When a single text input is used for multiple phases of a task (e.g., entering a URL vs. selecting a quality format), static placeholders and prompts create confusion. Users aren't sure what input is expected next.
+**Action:** Dynamically bind the prompt character, placeholder text, and `aria-label` to application state variables so they always accurately reflect the current expected input context or mode.
