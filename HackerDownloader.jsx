@@ -302,7 +302,11 @@ const HackerDownloader = () => {
 
     inputRef.current?.focus();
 
-    const handleClick = () => inputRef.current?.focus();
+    const handleClick = () => {
+      if (!window.getSelection().toString()) {
+        inputRef.current?.focus();
+      }
+    };
     document.addEventListener('click', handleClick);
 
     return () => {
@@ -363,7 +367,7 @@ const HackerDownloader = () => {
 
         {/* Input Area */}
         <div className="terminal-input-area">
-          <span className="input-prompt" aria-hidden="true">$</span>
+          <span className="input-prompt" aria-hidden="true">{pendingUrl ? '?' : '$'}</span>
           <input
             ref={inputRef}
             value={currentInput}
@@ -372,8 +376,8 @@ const HackerDownloader = () => {
             onKeyUp={handleKeyDown}
             className="terminal-input"
             type="text"
-            placeholder="Enter YouTube URL or command..."
-            aria-label="Terminal Input"
+            placeholder={pendingUrl ? "Enter quality number or 'B'..." : "Enter YouTube URL or command..."}
+            aria-label={pendingUrl ? "Quality Selection Input" : "Terminal Input"}
             autoComplete="off"
             spellCheck={false}
             autoCorrect="off"
