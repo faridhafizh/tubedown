@@ -392,17 +392,20 @@ onMounted(() => {
   })
 
   // Click anywhere to focus input, unless text is selected
-  document.addEventListener('click', () => {
-    if (!window.getSelection().toString()) {
-      inputField.value?.focus()
-    }
-  })
+  document.addEventListener('click', handleGlobalClick)
 })
+
+function handleGlobalClick() {
+  if (!window.getSelection().toString()) {
+    inputField.value?.focus()
+  }
+}
 
 onUnmounted(() => {
   if (ws) ws.close()
   if (reconnectTimer) clearTimeout(reconnectTimer)
   if (timeTimer) clearInterval(timeTimer)
+  document.removeEventListener('click', handleGlobalClick)
 })
 </script>
 

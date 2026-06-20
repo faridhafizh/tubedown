@@ -302,7 +302,11 @@ const HackerDownloader = () => {
 
     inputRef.current?.focus();
 
-    const handleClick = () => inputRef.current?.focus();
+    const handleClick = () => {
+      if (!window.getSelection().toString()) {
+        inputRef.current?.focus();
+      }
+    };
     document.addEventListener('click', handleClick);
 
     return () => {

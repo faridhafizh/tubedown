@@ -19,3 +19,7 @@
 ## 2025-02-20 - Contextual terminal input and text selection fix
 **Learning:** Aggressive global click-to-focus listeners designed to keep the user engaged in a primary input field can inadvertently break standard browser functionality like text selection, leading to user frustration. Furthermore, static terminal placeholders and prompts can be confusing when the app context changes to expect specific structured input (e.g., waiting for an option number).
 **Action:** Always check `\!window.getSelection().toString()` before programmatically forcing focus on a click event. For terminal-like interfaces, bind dynamic state variables to update input placeholders, prompts, and `aria-label`s to accurately reflect the current required context or "mode" of the app.
+
+## 2024-05-18 - Click-to-Focus Modals and Text Selection
+**Learning:** Adding a global click listener to auto-focus a terminal or input can unintentionally clear user text selection (e.g. trying to copy text), degrading the UX. Anonymous global event listeners can also cause severe memory leaks and unintended behavior when components are unmounted.
+**Action:** Always check `!window.getSelection().toString()` before enforcing focus in click handlers. Always use named functions for global event listeners and explicitly remove them during cleanup hooks (e.g. `onUnmounted` or `useEffect` cleanup).
