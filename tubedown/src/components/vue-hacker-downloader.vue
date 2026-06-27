@@ -67,6 +67,7 @@
 
     <!-- Help Panel -->
     <div
+      ref="helpPanelRef"
       class="help-panel"
       v-if="showHelp"
       @click="showHelp = false"
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -95,6 +96,7 @@ const currentInput = ref('')
 const showHelp = ref(false)
 const terminalBody = ref(null)
 const inputField = ref(null)
+const helpPanelRef = ref(null)
 const currentTime = ref('')
 const pendingUrl = ref(null)
 const availableFormats = ref([])
@@ -397,6 +399,18 @@ onMounted(() => {
       inputField.value?.focus()
     }
   })
+})
+
+watch(showHelp, (newValue) => {
+  if (newValue) {
+    nextTick(() => {
+      helpPanelRef.value?.focus()
+    })
+  } else {
+    nextTick(() => {
+      inputField.value?.focus()
+    })
+  }
 })
 
 onUnmounted(() => {
