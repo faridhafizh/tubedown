@@ -67,6 +67,7 @@
 
     <!-- Help Panel -->
     <div
+      ref="helpPanel"
       class="help-panel"
       v-if="showHelp"
       @click="showHelp = false"
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, watch, onMounted, onUnmounted, computed, nextTick } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -93,6 +94,7 @@ const logs = ref([])
 const tasks = ref([])
 const currentInput = ref('')
 const showHelp = ref(false)
+const helpPanel = ref(null)
 const terminalBody = ref(null)
 const inputField = ref(null)
 const currentTime = ref('')
@@ -374,6 +376,17 @@ function updateTime() {
   const now = new Date()
   currentTime.value = now.toLocaleTimeString('en-US', { hour12: false })
 }
+
+// ==================== WATCHERS ====================
+watch(showHelp, (newVal) => {
+  nextTick(() => {
+    if (newVal) {
+      helpPanel.value?.focus()
+    } else {
+      inputField.value?.focus()
+    }
+  })
+})
 
 // ==================== LIFECYCLE ====================
 onMounted(() => {
