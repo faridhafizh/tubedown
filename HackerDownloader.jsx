@@ -14,6 +14,7 @@ const HackerDownloader = () => {
 
   const terminalBodyRef = useRef(null);
   const inputRef = useRef(null);
+  const helpPanelRef = useRef(null);
   const wsRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const timeTimerRef = useRef(null);
@@ -292,6 +293,14 @@ const HackerDownloader = () => {
 
   // ==================== EFFECTS ====================
   useEffect(() => {
+    if (showHelp) {
+      helpPanelRef.current?.focus();
+    } else {
+      inputRef.current?.focus();
+    }
+  }, [showHelp]);
+
+  useEffect(() => {
     addLog('[BOOT] Initializing YT-Hacker Terminal v1.0...', 'system');
     addLog('[BOOT] Loading kernel modules...', 'system');
     addLog('[BOOT] Establishing backend connection...', 'system');
@@ -302,7 +311,11 @@ const HackerDownloader = () => {
 
     inputRef.current?.focus();
 
-    const handleClick = () => inputRef.current?.focus();
+    const handleClick = () => {
+      if (!window.getSelection().toString()) {
+        inputRef.current?.focus();
+      }
+    };
     document.addEventListener('click', handleClick);
 
     return () => {
@@ -387,6 +400,7 @@ const HackerDownloader = () => {
       {showHelp && (
         <div
           className="help-panel"
+          ref={helpPanelRef}
           onClick={() => setShowHelp(false)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {

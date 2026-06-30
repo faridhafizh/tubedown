@@ -68,6 +68,7 @@
     <!-- Help Panel -->
     <div
       class="help-panel"
+      ref="helpPanel"
       v-if="showHelp"
       @click="showHelp = false"
       @keydown.enter.prevent="showHelp = false"
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -95,6 +96,7 @@ const currentInput = ref('')
 const showHelp = ref(false)
 const terminalBody = ref(null)
 const inputField = ref(null)
+const helpPanel = ref(null)
 const currentTime = ref('')
 const pendingUrl = ref(null)
 const availableFormats = ref([])
@@ -102,6 +104,17 @@ const availableFormats = ref([])
 let ws = null
 let reconnectTimer = null
 let timeTimer = null
+
+// ==================== WATCHERS ====================
+watch(showHelp, (newVal) => {
+  nextTick(() => {
+    if (newVal) {
+      helpPanel.value?.focus()
+    } else {
+      inputField.value?.focus()
+    }
+  })
+})
 
 // ==================== COMPUTED ====================
 const activeDownloads = computed(() => tasks.value.filter(t => t.status === 'downloading').length)
@@ -392,17 +405,20 @@ onMounted(() => {
   })
 
   // Click anywhere to focus input, unless text is selected
-  document.addEventListener('click', () => {
-    if (!window.getSelection().toString()) {
-      inputField.value?.focus()
-    }
-  })
+  document.addEventListener('click', handleGlobalClick)
 })
+
+function handleGlobalClick() {
+  if (!window.getSelection().toString()) {
+    inputField.value?.focus()
+  }
+}
 
 onUnmounted(() => {
   if (ws) ws.close()
   if (reconnectTimer) clearTimeout(reconnectTimer)
   if (timeTimer) clearInterval(timeTimer)
+  document.removeEventListener('click', handleGlobalClick)
 })
 </script>
 
