@@ -68,6 +68,8 @@
     <!-- Help Panel -->
     <div
       class="help-panel"
+      ref="helpPanel"
+      tabindex="-1"
       v-if="showHelp"
       @click="showHelp = false"
       @keydown.enter.prevent="showHelp = false"
@@ -76,7 +78,6 @@
       role="dialog"
       aria-modal="true"
       aria-label="Help Panel"
-      tabindex="0"
       style="cursor: pointer;"
     >
       <pre>{{ helpText }}</pre>
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -95,6 +96,19 @@ const currentInput = ref('')
 const showHelp = ref(false)
 const terminalBody = ref(null)
 const inputField = ref(null)
+const helpPanel = ref(null)
+
+watch(showHelp, (newVal) => {
+  if (newVal) {
+    nextTick(() => {
+      helpPanel.value?.focus()
+    })
+  } else {
+    nextTick(() => {
+      inputField.value?.focus()
+    })
+  }
+})
 const currentTime = ref('')
 const pendingUrl = ref(null)
 const availableFormats = ref([])
@@ -376,6 +390,13 @@ function updateTime() {
 }
 
 // ==================== LIFECYCLE ====================
+
+const handleDocumentClick = () => {
+  if (!window.getSelection().toString()) {
+    inputField.value?.focus()
+  }
+}
+
 onMounted(() => {
   // Matrix intro
   addLog('[BOOT] Initializing YT-Hacker Terminal v1.0...', 'system')
@@ -392,17 +413,14 @@ onMounted(() => {
   })
 
   // Click anywhere to focus input, unless text is selected
-  document.addEventListener('click', () => {
-    if (!window.getSelection().toString()) {
-      inputField.value?.focus()
-    }
-  })
+  document.addEventListener('click', handleDocumentClick)
 })
 
 onUnmounted(() => {
   if (ws) ws.close()
   if (reconnectTimer) clearTimeout(reconnectTimer)
   if (timeTimer) clearInterval(timeTimer)
+  document.removeEventListener('click', handleDocumentClick)
 })
 </script>
 
