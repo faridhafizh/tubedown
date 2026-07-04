@@ -68,6 +68,7 @@
     <!-- Help Panel -->
     <div
       class="help-panel"
+      ref="helpPanel"
       v-if="showHelp"
       @click="showHelp = false"
       @keydown.enter.prevent="showHelp = false"
@@ -76,7 +77,7 @@
       role="dialog"
       aria-modal="true"
       aria-label="Help Panel"
-      tabindex="0"
+      tabindex="-1"
       style="cursor: pointer;"
     >
       <pre>{{ helpText }}</pre>
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -95,6 +96,17 @@ const currentInput = ref('')
 const showHelp = ref(false)
 const terminalBody = ref(null)
 const inputField = ref(null)
+const helpPanel = ref(null)
+
+watch(showHelp, (isOpen) => {
+  nextTick(() => {
+    if (isOpen) {
+      helpPanel.value?.focus()
+    } else {
+      inputField.value?.focus()
+    }
+  })
+})
 const currentTime = ref('')
 const pendingUrl = ref(null)
 const availableFormats = ref([])

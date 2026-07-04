@@ -14,6 +14,7 @@ const HackerDownloader = () => {
 
   const terminalBodyRef = useRef(null);
   const inputRef = useRef(null);
+  const helpPanelRef = useRef(null);
   const wsRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const timeTimerRef = useRef(null);
@@ -292,6 +293,14 @@ const HackerDownloader = () => {
 
   // ==================== EFFECTS ====================
   useEffect(() => {
+    if (showHelp) {
+      helpPanelRef.current?.focus();
+    } else {
+      inputRef.current?.focus();
+    }
+  }, [showHelp]);
+
+  useEffect(() => {
     addLog('[BOOT] Initializing YT-Hacker Terminal v1.0...', 'system');
     addLog('[BOOT] Loading kernel modules...', 'system');
     addLog('[BOOT] Establishing backend connection...', 'system');
@@ -363,7 +372,7 @@ const HackerDownloader = () => {
 
         {/* Input Area */}
         <div className="terminal-input-area">
-          <span className="input-prompt" aria-hidden="true">$</span>
+          <span className="input-prompt" aria-hidden="true">{pendingUrl ? '?' : '$'}</span>
           <input
             ref={inputRef}
             value={currentInput}
@@ -372,8 +381,8 @@ const HackerDownloader = () => {
             onKeyUp={handleKeyDown}
             className="terminal-input"
             type="text"
-            placeholder="Enter YouTube URL or command..."
-            aria-label="Terminal Input"
+            placeholder={pendingUrl ? 'Enter quality number or B...' : 'Enter YouTube URL or command...'}
+            aria-label={pendingUrl ? 'Quality Selection Input' : 'Terminal Input'}
             autoComplete="off"
             spellCheck={false}
             autoCorrect="off"
@@ -387,6 +396,7 @@ const HackerDownloader = () => {
       {showHelp && (
         <div
           className="help-panel"
+          ref={helpPanelRef}
           onClick={() => setShowHelp(false)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
@@ -397,7 +407,7 @@ const HackerDownloader = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Help Panel"
-          tabIndex="0"
+          tabIndex="-1"
           style={{ cursor: 'pointer' }}
         >
           <pre>{helpText}</pre>
