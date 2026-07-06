@@ -14,6 +14,7 @@ const HackerDownloader = () => {
 
   const terminalBodyRef = useRef(null);
   const inputRef = useRef(null);
+  const helpPanelRef = useRef(null);
   const wsRef = useRef(null);
   const reconnectTimerRef = useRef(null);
   const timeTimerRef = useRef(null);
@@ -302,7 +303,11 @@ const HackerDownloader = () => {
 
     inputRef.current?.focus();
 
-    const handleClick = () => inputRef.current?.focus();
+    const handleClick = () => {
+      if (!window.getSelection().toString()) {
+        inputRef.current?.focus();
+      }
+    };
     document.addEventListener('click', handleClick);
 
     return () => {
@@ -312,6 +317,14 @@ const HackerDownloader = () => {
       document.removeEventListener('click', handleClick);
     };
   }, [addLog, connectWebSocket, updateTime]);
+
+  useEffect(() => {
+    if (showHelp) {
+      helpPanelRef.current?.focus();
+    } else {
+      inputRef.current?.focus();
+    }
+  }, [showHelp]);
 
   // ==================== RENDER ====================
   return (
@@ -386,6 +399,7 @@ const HackerDownloader = () => {
       {/* Help Panel */}
       {showHelp && (
         <div
+          ref={helpPanelRef}
           className="help-panel"
           onClick={() => setShowHelp(false)}
           onKeyDown={(e) => {
@@ -397,7 +411,7 @@ const HackerDownloader = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Help Panel"
-          tabIndex="0"
+          tabIndex="-1"
           style={{ cursor: 'pointer' }}
         >
           <pre>{helpText}</pre>

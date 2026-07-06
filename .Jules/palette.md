@@ -19,3 +19,7 @@
 ## 2025-02-20 - Contextual terminal input and text selection fix
 **Learning:** Aggressive global click-to-focus listeners designed to keep the user engaged in a primary input field can inadvertently break standard browser functionality like text selection, leading to user frustration. Furthermore, static terminal placeholders and prompts can be confusing when the app context changes to expect specific structured input (e.g., waiting for an option number).
 **Action:** Always check `\!window.getSelection().toString()` before programmatically forcing focus on a click event. For terminal-like interfaces, bind dynamic state variables to update input placeholders, prompts, and `aria-label`s to accurately reflect the current required context or "mode" of the app.
+
+## 2026-05-14 - Programmatic Modal Focus Management
+**Learning:** Custom modals built with non-interactive elements (like `<div>`) need `tabindex="-1"` to allow programmatic focus without disrupting the document's normal tab order. Without explicit focus shifting, keyboard and screen reader users lose context when a modal opens.
+**Action:** Use `tabindex="-1"` for custom modal wrappers. Upon modal open, programmatically focus it. Upon modal close, programmatically return focus to the previously active element (e.g., primary input). Ensure Vue's `watch`/`nextTick` or React's `useEffect` are correctly synchronized with the modal's display state.
