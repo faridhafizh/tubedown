@@ -67,6 +67,7 @@
 
     <!-- Help Panel -->
     <div
+      ref="helpPanel"
       class="help-panel"
       v-if="showHelp"
       @click="showHelp = false"
@@ -76,7 +77,7 @@
       role="dialog"
       aria-modal="true"
       aria-label="Help Panel"
-      tabindex="0"
+      tabindex="-1"
       style="cursor: pointer;"
     >
       <pre>{{ helpText }}</pre>
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -95,6 +96,7 @@ const currentInput = ref('')
 const showHelp = ref(false)
 const terminalBody = ref(null)
 const inputField = ref(null)
+const helpPanel = ref(null)
 const currentTime = ref('')
 const pendingUrl = ref(null)
 const availableFormats = ref([])
@@ -375,6 +377,22 @@ function updateTime() {
   currentTime.value = now.toLocaleTimeString('en-US', { hour12: false })
 }
 
+function handleGlobalClick() {
+  if (!window.getSelection().toString()) {
+    inputField.value?.focus()
+  }
+}
+
+watch(showHelp, (newVal) => {
+  nextTick(() => {
+    if (newVal) {
+      helpPanel.value?.focus()
+    } else {
+      inputField.value?.focus()
+    }
+  })
+})
+
 // ==================== LIFECYCLE ====================
 onMounted(() => {
   // Matrix intro
@@ -392,17 +410,14 @@ onMounted(() => {
   })
 
   // Click anywhere to focus input, unless text is selected
-  document.addEventListener('click', () => {
-    if (!window.getSelection().toString()) {
-      inputField.value?.focus()
-    }
-  })
+  document.addEventListener('click', handleGlobalClick)
 })
 
 onUnmounted(() => {
   if (ws) ws.close()
   if (reconnectTimer) clearTimeout(reconnectTimer)
   if (timeTimer) clearInterval(timeTimer)
+  document.removeEventListener('click', handleGlobalClick)
 })
 </script>
 
