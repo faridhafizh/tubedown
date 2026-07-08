@@ -69,6 +69,7 @@
     <div
       class="help-panel"
       v-if="showHelp"
+      ref="helpPanel"
       @click="showHelp = false"
       @keydown.enter.prevent="showHelp = false"
       @keydown.space.prevent="showHelp = false"
@@ -76,7 +77,7 @@
       role="dialog"
       aria-modal="true"
       aria-label="Help Panel"
-      tabindex="0"
+      tabindex="-1"
       style="cursor: pointer;"
     >
       <pre>{{ helpText }}</pre>
@@ -85,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue'
 
 // ==================== STATE ====================
 const backendOnline = ref(false)
@@ -95,6 +96,7 @@ const currentInput = ref('')
 const showHelp = ref(false)
 const terminalBody = ref(null)
 const inputField = ref(null)
+const helpPanel = ref(null)
 const currentTime = ref('')
 const pendingUrl = ref(null)
 const availableFormats = ref([])
@@ -376,6 +378,22 @@ function updateTime() {
 }
 
 // ==================== LIFECYCLE ====================
+watch(showHelp, (newVal) => {
+  nextTick(() => {
+    if (newVal) {
+      helpPanel.value?.focus()
+    } else {
+      inputField.value?.focus()
+    }
+  })
+})
+
+function handleGlobalClick() {
+  if (!window.getSelection().toString() && !showHelp.value) {
+    inputField.value?.focus()
+  }
+}
+
 onMounted(() => {
   // Matrix intro
   addLog('[BOOT] Initializing YT-Hacker Terminal v1.0...', 'system')
@@ -391,18 +409,15 @@ onMounted(() => {
     inputField.value?.focus()
   })
 
-  // Click anywhere to focus input, unless text is selected
-  document.addEventListener('click', () => {
-    if (!window.getSelection().toString()) {
-      inputField.value?.focus()
-    }
-  })
+  // Click anywhere to focus input, unless text is selected or help is open
+  document.addEventListener('click', handleGlobalClick)
 })
 
 onUnmounted(() => {
   if (ws) ws.close()
   if (reconnectTimer) clearTimeout(reconnectTimer)
   if (timeTimer) clearInterval(timeTimer)
+  document.removeEventListener('click', handleGlobalClick)
 })
 </script>
 
